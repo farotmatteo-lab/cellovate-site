@@ -59,7 +59,7 @@ export default async function handler(req, res) {
   const reference = orderId || `CEL-${Date.now()}`;
   const shipLink = shipUrl(reference, email);
   const summary = `Order: ${reference}
-Promo code: ${promo.code} (${promo.percent}% off${
+Promo code: ${promo.code} (${promo.b2g1 ? "buy 2, get 1 free" : `${promo.percent}% off`}${
     promo.freeShipping ? ", shipping included" : ""
   })
 

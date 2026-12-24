@@ -51,7 +51,10 @@ export function computeOrder(items, promo, opts = {}) {
   // Promo codes, the volume tier and the campaign never add up: the best one
   // applies (a tie goes to the code). Codes stay on the order either way, so
   // partner codes keep their attribution.
-  const codeDiscount = getDiscount(promo, subtotal);
+  // A "Buy 2, get 1 free" code (promo.b2g1) frees the cheapest unit of every
+  // 3 instead of taking a percentage off.
+  const codeB2g1 = promo?.b2g1 ? buy2Get1(unitPrices) : null;
+  const codeDiscount = codeB2g1 ? codeB2g1.discount : getDiscount(promo, subtotal);
   const tier = getVolumeTier(itemCount);
   const tierDiscount = tier ? round((subtotal * tier.percent) / 100) : 0;
   const campaign = campaignActive(opts.now) ? buy2Get1(unitPrices) : null;
@@ -70,7 +73,7 @@ export function computeOrder(items, promo, opts = {}) {
   } else if (codeDiscount > 0) {
     discount = codeDiscount;
     discountSource = "code";
-    discountLabel = promo.code;
+    discountLabel = codeB2g1 ? `${promo.code} (${codeB2g1.free} free)` : promo.code;
   }
 
   const productsTotal = round(Math.max(0, subtotal - discount));
@@ -96,6 +99,7 @@ export function computeOrder(items, promo, opts = {}) {
     codeDiscount,
     tier,
     campaignFree: campaign ? campaign.free : 0,
+    codeFree: codeB2g1 ? codeB2g1.free : 0,
     shipping,
     total,
     freeShippingRemaining,

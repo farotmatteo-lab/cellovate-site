@@ -39,6 +39,23 @@ export const PROMOS = {
     endsAt: "2026-12-01T08:00:00Z",
     label: "Black Friday — 20% off products",
   },
+  // January 2027 "Buy 2, get 1 free". Not a percentage: for every 3 items in
+  // the cart, the cheapest unit is free (6 items -> the 2 cheapest, etc.), see
+  // buy2Get1 in lib/campaign.js and lib/pricing.js. Discord members get it
+  // first on Jan 12 at noon Bangkok time (posted in #drops-and-promos), the
+  // public from Jan 14 (email), until Sunday Jan 17, 23:59 Bangkok time.
+  // Products only, shipping never discounted. Stands alone like the Black
+  // Friday codes (no stacking, not even with influencer codes).
+  B2G1: {
+    code: "B2G1",
+    percent: 0,
+    b2g1: true,
+    freeShipping: false,
+    exclusive: true,
+    startsAt: "2027-01-12T05:00:00Z",
+    endsAt: "2027-01-17T16:59:59Z",
+    label: "Buy 2, get 1 free",
+  },
   // Members-only code, posted only in the Discord #drops-and-promos channel
   // and announced by the 4th email of the Discord welcome series. Regular code:
   // combines only with an influencer code.
@@ -176,6 +193,7 @@ export function combinePromos(codes) {
       promos.reduce((s, p) => s + p.percent, 0)
     ),
     freeShipping: promos.some((p) => p.freeShipping),
+    b2g1: promos.some((p) => p.b2g1),
     label: promos.map((p) => p.label).join(" · "),
   };
 }
